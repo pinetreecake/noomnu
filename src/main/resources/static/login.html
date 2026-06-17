@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>noomnu - 로그인</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f0f2f5; margin: 0; }
+        .login-container { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); width: 320px; }
+        h2 { text-align: center; margin-bottom: 24px; color: #1a1a1a; font-weight: 600; }
+        .input-group { margin-bottom: 18px; }
+        .input-group label { display: block; margin-bottom: 6px; font-size: 14px; color: #4a4a4a; font-weight: 500; }
+        .input-group input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #dcdcdc; border-radius: 6px; font-size: 14px; transition: border 0.2s; }
+        .input-group input:focus { border-color: #2196F3; outline: none; }
+        button { width: 100%; padding: 12px; background-color: #2196F3; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: 500; margin-top: 10px; }
+        button:hover { background-color: #1e88e5; }
+        .link { text-align: center; margin-top: 20px; font-size: 14px; color: #666; }
+        .link a { color: #4CAF50; text-decoration: none; font-weight: 500; }
+        .link a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <h2>noomnu 로그인</h2>
+    <div class="input-group">
+        <label for="username">아이디</label>
+        <input type="text" id="username" placeholder="아이디를 입력하세요">
+    </div>
+    <div class="input-group">
+        <label for="password">비밀번호</label>
+        <input type="password" id="password" placeholder="비밀번호를 입력하세요">
+    </div>
+    <button onclick="submitLogin()">로그인</button>
+    
+    <div class="link">
+        계정이 없으신가요? <a href="/signup.html">회원가입</a>
+    </div>
+</div>
+
+<script>
+    async function submitLogin() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        if(!username || !password) {
+            alert("아이디와 비밀번호를 입력해주세요.");
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/users/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+
+            const message = await response.text();
+
+            if (response.ok) {
+                alert(message);
+                // 🌟 로그인 성공 시 채팅 페이지로 안전하게 이동시킵니다.
+                window.location.href = '/chat.html'; 
+            } else {
+                alert("로그인 실패: " + message);
+            }
+        } catch (error) {
+            console.error("통신 에러:", error);
+            alert("서버 연결에 실패했습니다.");
+        }
+    }
+</script>
+</body>
+</html>
