@@ -424,6 +424,34 @@ function loadMyCards() {
         if(currentCardIndex >= defaultCardsArray.length) currentCardIndex = defaultCardsArray.length - 1;
         renderSliderCard();
     }
+
+    // 🗑️ 카드 삭제 요청 함수 (추가할 코드)
+    async function deleteCard(cardId, event) {
+        // 이벤트 버블링 방지 (삭제 버튼 클릭 시 카드 뒤집기 애니메이션이 동작하지 않도록 함)
+        event.stopPropagation(); 
+        
+        if(!confirm("정말로 이 카드를 삭제하시겠습니까?")) return;
+
+        try {
+            const response = await fetch(`/api/cards/${cardId}`, {
+                method: 'DELETE'
+            });
+
+            if (response.ok) {
+                alert("카드가 삭제되었습니다.");
+                // 삭제 후 즉시 목록을 다시 불러와 화면을 최신 상태로 유지
+                loadMyCards(); 
+            } else {
+                const errorMsg = await response.text();
+                alert("삭제 실패: " + errorMsg);
+            }
+        } catch (err) {
+            console.error("삭제 요청 에러:", err);
+            displayError(err.message, "카드 삭제 통신 구간");
+        }
+    }
+
+        
 </script>
 </body>
 </html>
